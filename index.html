@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absensi Kelas</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background: #3b82f6;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            margin-top: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #2563eb;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+        .reset-btn {
+            background: #ef4444;
+        }
+        .reset-btn:hover {
+            background: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Absensi Kelas</h1>
+    <p>Daftar hadir siswa hari ini</p>
+</header>
+
+<div class="container">
+
+    <h2>Form Absensi</h2>
+
+    <label>Nama Siswa:</label>
+    <input type="text" id="nama" placeholder="Masukkan nama siswa">
+
+    <label>Kelas:</label>
+    <select id="kelas">
+        <option value="7A">7A</option>
+        <option value="7B">7B</option>
+        <option value="8A">8A</option>
+        <option value="8B">8B</option>
+        <option value="9A">9A</option>
+        <option value="9B">9B</option>
+    </select>
+
+    <button onclick="tambahAbsensi()">Submit Absensi</button>
+    <button class="reset-btn" onclick="resetAbsensi()">Reset Semua Data</button>
+
+    <h2>Data Absensi</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Nama</th>
+                <th>Kelas</th>
+                <th>Jam</th>
+            </tr>
+        </thead>
+        <tbody id="tabelAbsensi"></tbody>
+    </table>
+
+</div>
+
+<script>
+    let absensi = JSON.parse(localStorage.getItem("absensi")) || [];
+
+    function tampilkanData() {
+        const tabel = document.getElementById("tabelAbsensi");
+        tabel.innerHTML = "";
+
+        absensi.forEach((data, index) => {
+            tabel.innerHTML += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${data.nama}</td>
+                    <td>${data.kelas}</td>
+                    <td>${data.jam}</td>
+                </tr>
+            `;
+        });
+    }
+
+    function tambahAbsensi() {
+        const nama = document.getElementById("nama").value;
+        const kelas = document.getElementById("kelas").value;
+
+        if (nama.trim() === "") {
+            alert("Nama tidak boleh kosong!");
+            return;
+        }
+
+        const jam = new Date().toLocaleTimeString();
+
+        absensi.push({ nama, kelas, jam });
+        localStorage.setItem("absensi", JSON.stringify(absensi));
+
+        tampilkanData();
+
+        document.getElementById("nama").value = "";
+    }
+
+    function resetAbsensi() {
+        if (confirm("Yakin ingin menghapus semua data absensi?")) {
+            absensi = [];
+            localStorage.removeItem("absensi");
+            tampilkanData();
+        }
+    }
+
+    tampilkanData();
+</script>
+
+</body>
+</html>
